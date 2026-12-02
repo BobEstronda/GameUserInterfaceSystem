@@ -1,0 +1,34 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "Game User Interface System",
+	"Description": "Modular UI framework: per-player layouts, layered screens, themable controls and data-driven styles.",
+	"Category": "UI",
+	"CreatedBy": "Alessandro Cristoffer",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"CanContainContent": true,
+	"IsBetaVersion": true,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "GameUserInterfaceSystem",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "GameUserInterfaceSystemEditor",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "GameUserInterfaceSystemTests",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		}
+	]
+}
