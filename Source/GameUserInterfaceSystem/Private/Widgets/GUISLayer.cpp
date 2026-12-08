@@ -22,6 +22,13 @@
 
 #define LOCTEXT_NAMESPACE "GUIS"
 
+UGUISLayer::UGUISLayer(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	// A layer fills the screen: only its screens take the mouse, so the layers below (and the game) stay clickable.
+	SetVisibilityInternal(ESlateVisibility::SelfHitTestInvisible);
+}
+
 // Screens
 
 UGUISScreen* UGUISLayer::PushScreen(TSubclassOf<UGUISScreen> ScreenClass)

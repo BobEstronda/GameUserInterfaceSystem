@@ -34,6 +34,8 @@ class GAMEUSERINTERFACESYSTEM_API UGUISLayer : public UWidget
 	GENERATED_BODY()
 
 public:
+	UGUISLayer(const FObjectInitializer& ObjectInitializer);
+
 	// Screens
 
 	// Creates a screen and puts it on top.
