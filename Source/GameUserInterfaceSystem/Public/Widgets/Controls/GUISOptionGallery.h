@@ -70,7 +70,8 @@ public:
 	// Options
 
 	// Replaces the options and selects InSelectedIndex (code change: no broadcast). It becomes the initial option
-	// that RevertSelection returns to.
+	// that RevertSelection returns to. INDEX_NONE = nothing chosen yet (the first option is shown, none is marked,
+	// and choosing any option, the first included, broadcasts OnSelectionChanged).
 	UFUNCTION(BlueprintCallable, Category = "GUIS|OptionGallery")
 	void SetOptions(const TArray<FGUISGalleryOption>& InOptions, int32 InSelectedIndex = 0);
 
@@ -88,6 +89,9 @@ public:
 	// INDEX_NONE when there are no options.
 	UFUNCTION(BlueprintPure, Category = "GUIS|OptionGallery")
 	int32 GetSelectedIndex() const { return Options.IsValidIndex(SelectedIndex) ? SelectedIndex : INDEX_NONE; }
+
+	// Option on the preview: the selected one, else the first.
+	int32 GetShownIndex() const { return Options.IsValidIndex(SelectedIndex) ? SelectedIndex : (Options.IsEmpty() ? INDEX_NONE : 0); }
 
 	// NAME_None when there are no options.
 	UFUNCTION(BlueprintPure, Category = "GUIS|OptionGallery")

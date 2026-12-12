@@ -49,7 +49,8 @@ namespace GUISOptionGalleryPrivate
 void UGUISOptionGallery::SetOptions(const TArray<FGUISGalleryOption>& InOptions, int32 InSelectedIndex)
 {
 	Options = InOptions;
-	SelectedIndex = Options.Num() > 0 ? FMath::Clamp(InSelectedIndex, 0, Options.Num() - 1) : 0;
+	// INDEX_NONE = nothing chosen yet: the first option is shown, and picking any option (even the first) is a change.
+	SelectedIndex = Options.Num() > 0 && InSelectedIndex != INDEX_NONE ? FMath::Clamp(InSelectedIndex, 0, Options.Num() - 1) : INDEX_NONE;
 	InitialIndex = SelectedIndex;
 	RebuildThumbnails();
 }
@@ -107,7 +108,8 @@ void UGUISOptionGallery::Step(int32 Delta)
 		return;
 	}
 
-	int32 NewIndex = SelectedIndex + Delta;
+	// From "nothing chosen", the arrows go to the first / last option.
+	int32 NewIndex = SelectedIndex == INDEX_NONE ? (Delta > 0 ? 0 : Count - 1) : SelectedIndex + Delta;
 	NewIndex = bWrap ? (NewIndex % Count + Count) % Count : FMath::Clamp(NewIndex, 0, Count - 1);
 	SetSelectedIndex(NewIndex, true);
 }
@@ -138,7 +140,8 @@ void UGUISOptionGallery::SyncTexts()
 	SetText(TitleText, Title);
 	SetText(StatusText, Status);
 
-	const FGUISGalleryOption* Option = Options.IsValidIndex(SelectedIndex) ? &Options[SelectedIndex] : nullptr;
+	const int32 Shown = GetShownIndex();
+	const FGUISGalleryOption* Option = Options.IsValidIndex(Shown) ? &Options[Shown] : nullptr;
 	SetText(OptionNameText, Option ? Option->DisplayName : FText::GetEmpty());
 	SetText(OptionDescriptionText, Option ? Option->Description : FText::GetEmpty());
 }
@@ -205,19 +208,21 @@ void UGUISOptionGallery::SyncSelection()
 		}
 	}
 
-	if (PreviewImage && Options.IsValidIndex(SelectedIndex) && Options[SelectedIndex].Image.GetResourceObject())
+	const int32 Shown = GetShownIndex();
+	if (PreviewImage && Options.IsValidIndex(Shown) && Options[Shown].Image.GetResourceObject())
 	{
-		PreviewImage->SetBrush(Options[SelectedIndex].Image);
+		PreviewImage->SetBrush(Options[Shown].Image);
 	}
 
 	const int32 Count = Options.Num();
 	if (PreviousButton)
 	{
-		PreviousButton->SetIsEnabled(Count > 1 && (bWrap || SelectedIndex > 0));
+		// With nothing chosen yet, an arrow picks an option even when there is only one.
+		PreviousButton->SetIsEnabled(SelectedIndex == INDEX_NONE ? Count > 0 : Count > 1 && (bWrap || SelectedIndex > 0));
 	}
 	if (NextButton)
 	{
-		NextButton->SetIsEnabled(Count > 1 && (bWrap || SelectedIndex < Count - 1));
+		NextButton->SetIsEnabled(SelectedIndex == INDEX_NONE ? Count > 0 : Count > 1 && (bWrap || SelectedIndex < Count - 1));
 	}
 
 	SyncTexts();
@@ -229,7 +234,7 @@ void UGUISOptionGallery::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 
-	SelectedIndex = Options.Num() > 0 ? FMath::Clamp(SelectedIndex, 0, Options.Num() - 1) : 0;
+	SelectedIndex = Options.Num() > 0 && SelectedIndex != INDEX_NONE ? FMath::Clamp(SelectedIndex, 0, Options.Num() - 1) : INDEX_NONE;
 	InitialIndex = SelectedIndex;
 	RebuildThumbnails();
 
